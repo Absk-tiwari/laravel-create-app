@@ -1,0 +1,91 @@
+function showAlert (msg, type='success') {
+    $.toast({
+        heading: capitalFirst(type),
+        text: msg,
+        showHideTransition: 'fade',
+        icon: type.toLowerCase()
+    })
+}
+
+function capitalFirst(string) {
+    if (!string) return string; // Handle empty or null strings
+    if(string.includes(' ')){
+        let str= '';
+        string.split(' ').forEach( part => {
+           str+=' '+ part.charAt(0).toUpperCase() + part.slice(1);
+        })
+        return str;
+    }
+    return string.charAt(0).toUpperCase() + string.slice(1);
+}
+
+function validate(fields,exceptions=[]){
+    let result={}
+    var shouldGo=true;
+    if(exceptions.length)
+    {
+        exceptions.forEach( item => {
+            delete fields[item]
+        })
+    }
+    fields.forEach(f =>
+    {
+        let shout = '';
+        let invalid = false;
+        let tInputs = [$(`input[name=${f}]`), $(`select[name=${f}]`), $(`textarea[name=${f}]`), $(`.${f}`)]
+        // if(fields[f]==null || fields[f].length===0)
+        // {
+        //     result[f]=`Required!`;
+        //     shouldGo=false;
+        //     invalid = true;
+        // }
+        tInputs.forEach( input => {
+
+            if($(input).val()?.length == 0)
+            {
+                invalid = true;
+                result[f]=`Required!`;
+                shouldGo=false;
+            }
+            // if(shout)
+            // {
+            //     if($(input).parents('.col-md-12, .col').find('small.text-danger').length)
+            //     {
+            //         $(input).parents('.col-md-12, .col').find('small.text-danger').text(shout)
+            //     } else {
+            //         $(input).parents('.col-md-12, .col').append('<small class="text-danger">'+shout+'</small>')
+            //     }
+            // } else {
+            //     $(input).parents('.col-md-12, .col').find('small.text-danger').remove()
+            // }
+            if(invalid){
+                shouldGo = false;
+                $(input).addClass('placeholder-error').attr('placeholder',result[f])//.css('border','1px solid red');
+            } else {
+                $(input).removeClass('placeholder-error').attr('placeholder',result[f])//.css('border','');
+            }
+        })
+    })
+    return {result, shouldGo};
+}
+
+
+const wrapText = (text, maxLength) => {
+
+    if (text?.length > maxLength) {
+        let truncatedText = text.substring(0, maxLength) + '...';
+        return truncatedText;
+    }
+    return text
+}
+
+function chunk(array, size) {
+    const result = [];
+
+    for (let i = 0; i < array.length; i += size) {
+        // Use slice to get a chunk of the specified size and push it to the result array
+        result.push(array.slice(i, i + size));
+    }
+
+    return result;
+}

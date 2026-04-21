@@ -1,0 +1,19 @@
+<?php
+
+namespace App\Http\Controllers;
+use Illuminate\Support\Facades\{File,Artisan};
+
+class MigrationController extends Controller {
+    public function getMigrations(){
+        $migrations = array_map(fn($c)=>basename($c), File::files(base_path("database/migrations")));
+        $migration = $migrations[count($migrations)-1];
+        return view("migration", compact("migration"));
+    }
+
+    public function run($file){
+        Artisan::call("migrate",[
+        "--path" => "database/migrations/$file"
+        ]);
+        return ["status" => true, "All done here you can go back happily :)"];
+    }
+}
